@@ -18,6 +18,10 @@
                 components.Dispose();
             }
             base.Dispose(disposing);
+            if (disposing)
+            {
+                DisposeOwnedNewsItemFonts();
+            }
         }
 
         #region Windows Form Designer generated code

@@ -51,7 +51,7 @@ namespace QTTabBarLib
         // Derived from AssemblyVersion in Properties/AssemblyInfo.cs - the only place
         // the app's own version needs to be edited by hand outside the installer.
         internal static readonly Version CurrentVersion = Assembly.GetExecutingAssembly().GetName().Version;
-        internal static readonly string BuildVerion = "141"; // 141  Build version, incremented by the build script
+        internal static readonly string BuildVerion = "143"; // 143  Build version, incremented by the build script
         internal const int FIRST_MOUSE_ONLY_ACTION = 1000;
         internal static readonly string REG_PERSONALIZE = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
         // ¿ì½Ý¼üÆôÓÃ±êÊ¶
@@ -186,7 +186,7 @@ namespace QTTabBarLib
         private const float UNSCALED_FONTSIZE = 9.0f;
         private const float UNSCALED_LINEHEIGHT = 13.0f;
 
-        // ´´½¨×ÖÌåÊ±ÓÃ SystemFonts£¬²»Ó²±àÂë
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ SystemFontsï¿½ï¿½ï¿½ï¿½Ó²ï¿½ï¿½ï¿½ï¿½
         public static Font CreateDefaultFont()
         {
             float textScale = System.Drawing.SystemFonts.DefaultFont.SizeInPoints / UNSCALED_FONTSIZE;
@@ -560,13 +560,7 @@ namespace QTTabBarLib
                         }
                         return ext;
                     }
-                    if (IsNetworkRootFolder(path))
-                    {
-                        SetImageKey(path, path);
-                        return path;
-                    }
-                    SetImageKey("mynetwork", PATH_MYNETWORK);
-                    return "mynetwork";
+                    return "folder";
                 }
                 if (path.StartsWith("::"))
                 {
@@ -779,21 +773,6 @@ namespace QTTabBarLib
         public static TabBarOption GetTabBarOption()
         {
             return null; // TODO
-        }
-
-        private static bool IsNetworkRootFolder(string path)
-        {
-            string str = path.Substring(2);
-            int index = str.IndexOf(Path.DirectorySeparatorChar);
-            if (index != -1)
-            {
-                string str2 = str.Substring(index + 1);
-                if (str2.Length > 0)
-                {
-                    return (str2.IndexOf(Path.DirectorySeparatorChar) == -1);
-                }
-            }
-            return false;
         }
 
 
@@ -1135,10 +1114,6 @@ namespace QTTabBarLib
             }
             if (QTUtility2.IsNetworkPath(path))
             {
-                if (IsNetworkRootFolder(path))
-                {
-                    return new ImageReservationKey(path, 4);
-                }
                 return new ImageReservationKey("folder", 3);
             }
             if (path.StartsWith("::"))

@@ -20,6 +20,7 @@ namespace QuizoPlugins
         private Timer timer;
         private Font newsItemFont;
         private Font newsItemZoomFont;
+        private readonly List<Font> ownedNewsItemFonts = new List<Font>();
         private int hoveredNewsIndex = ListBox.NoMatches;
 
         public Clock clock { get; set; }
@@ -154,16 +155,6 @@ namespace QuizoPlugins
                 timer = null;
             }
 
-            if (newsItemFont != null)
-            {
-                newsItemFont.Dispose();
-                newsItemFont = null;
-            }
-            if (newsItemZoomFont != null)
-            {
-                newsItemZoomFont.Dispose();
-                newsItemZoomFont = null;
-            }
         }
 
         protected override void OnDpiScaleChanged(float scaleFactor)
@@ -178,15 +169,24 @@ namespace QuizoPlugins
 
         private void UpdateNewsItemFonts()
         {
-            Font oldFont = newsItemFont;
-            Font oldZoomFont = newsItemZoomFont;
-            float fontSize = listBox1.Font.Size;
-            FontFamily fontFamily = listBox1.Font.FontFamily;
-            newsItemFont = new Font(fontFamily, fontSize, FontStyle.Regular);
-            newsItemZoomFont = new Font(fontFamily, fontSize + 1.5f, FontStyle.Bold);
+            Font currentFont = listBox1.Font;
+            string fontFamilyName = currentFont.Name;
+            float fontSize = currentFont.Size;
+            newsItemFont = new Font(fontFamilyName, fontSize, FontStyle.Regular);
+            newsItemZoomFont = new Font(fontFamilyName, fontSize + 1.5f, FontStyle.Bold);
+            ownedNewsItemFonts.Add(newsItemFont);
+            ownedNewsItemFonts.Add(newsItemZoomFont);
             listBox1.Font = newsItemFont;
-            oldFont?.Dispose();
-            oldZoomFont?.Dispose();
+        }
+
+        private void DisposeOwnedNewsItemFonts()
+        {
+            foreach (Font font in ownedNewsItemFonts)
+                font.Dispose();
+
+            ownedNewsItemFonts.Clear();
+            newsItemFont = null;
+            newsItemZoomFont = null;
         }
 
         public static NewsForm GetInstance()
