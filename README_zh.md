@@ -54,6 +54,7 @@
 - 资源管理器->查看->选项->(QTTabbar & Buttons )      【win10】
 - 资源管理器中，组织—>布局—>菜单栏  【win10以下】
 - 右键菜单栏右方的空白地区—>勾选QTTabBar等工具栏—>按Alt+M—>重启explorer或重启计算机
+- 工具栏搜索框输入关键词后按 Enter，会通过 [Everything SDK](https://www.voidtools.com/Everything-SDK.zip) 查询当前运行的 Everything 数据库；选择结果可打开文件或文件夹。Everything 未运行或不可用时，会提示并回退到当前文件夹搜索。
 ![启用qttabbar](https://user-images.githubusercontent.com/501276/72576075-907fb980-3909-11ea-9dc2-9a1ea0ca2f8e.png)
 - 报错日志路径 C:\Users\Administrator\AppData\Roaming\QTTabBar\QTTabBarException.log
 - [win11设置](https://github.com/indiff/qttabbar/wiki/Windows11%E6%98%BE%E7%A4%BA%E5%B7%A5%E5%85%B7%E6%A0%8F%E7%9A%84%E6%96%B9%E6%B3%95)

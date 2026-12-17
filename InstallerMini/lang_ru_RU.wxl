@@ -9,6 +9,7 @@
   <String Id="DESKTOP_TOOL">QTTab Desktop Tool</String>
 
   <String Id="QTTABBAR_ATUOLOADER">Автозагрузчик QTTabBar</String>
+  <String Id="EFCOMPAT_OPTION">Установить EFCompat (совместимость с классическим Проводником)</String>
 
   <String Id="ALREADY_INSTALLED">Новая версия уже установлена.</String>
   <String Id="DETECTED_OLD_VERSION">Программа установки обнаружила, что установлена устаревшая версия QTTabBar.  В связи с изменениями в программе установки, вы должны вручную удалить старую версию и перезапустить Проводник.  Пожалуйста, запустите программу установки снова после выполнения этих действий.</String>

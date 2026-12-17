@@ -9,6 +9,7 @@
   <String Id="DESKTOP_TOOL">QTTab Desktop Tool</String>
 
   <String Id="QTTABBAR_ATUOLOADER">QTTabBar Autoloader</String>
+  <String Id="EFCOMPAT_OPTION">EFCompat'i yükle (klasik Explorer uyumluluğu)</String>
 
   <String Id="ALREADY_INSTALLED">En son sürüm zaten yüklü.</String>
   <String Id="DETECTED_OLD_VERSION">Yükleyici, QTTabBar'ın daha eski bir sürümünün yüklü olduğunu tespit etti. Yükleyicideki değişiklikler nedeniyle, devam etmeden önce bu eski sürümü manuel olarak kaldırmanız ve Explorer'ı yeniden başlatmanız gerekir. Eski sürümü kaldırdıktan ve Explorer'ı yeniden başlattıktan sonra yükleyiciyi yeniden çalıştırın.</String>

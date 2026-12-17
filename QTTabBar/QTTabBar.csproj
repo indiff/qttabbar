@@ -136,6 +136,7 @@
     <Compile Include="AppsManager.cs" />
     <Compile Include="AutoLoader.cs" />
     <Compile Include="ContextMenuOptions.cs" />
+    <Compile Include="EverythingSearch.cs" />
     <Compile Include="ExplorerSiteAdapter.cs" />
     <Compile Include="AutomationClasses.cs" />
     <Compile Include="BreadcrumbBar.cs" />
@@ -996,5 +997,7 @@
   <UsingTask TaskName="NotifyPropertyWeaverMsBuildTask.WeavingTask" AssemblyFile="$(SolutionDir)\Tools\NotifyPropertyWeaverMsBuildTask.dll" />
   <Target Name="AfterBuild">
     <NotifyPropertyWeaverMsBuildTask.WeavingTask TargetPath="$(TargetPath)" References="@(ReferencePath)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Resources\EverythingSDK\Everything32.dll;$(MSBuildProjectDirectory)\Resources\EverythingSDK\Everything64.dll"
+          DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

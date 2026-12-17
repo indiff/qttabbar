@@ -9,6 +9,7 @@
   <String Id="DESKTOP_TOOL">QTTab Desktop Tool</String>
 
   <String Id="QTTABBAR_ATUOLOADER">QTTabBar Autoloader</String>
+  <String Id="EFCOMPAT_OPTION">EFCompat installieren (Kompatibilität mit klassischem Explorer)</String>
 
   <String Id="ALREADY_INSTALLED">Neuere Version bereits installiert</String>
   <String Id="DETECTED_OLD_VERSION">Setup hat festgestellt, dass eine ältere Version von QTTabBar installiert ist.  Aufgrund einer Änderung im Installationsprogramm müssen Sie diese ältere Version manuell deinstallieren und den Explorer neu starten, bevor Sie fortfahren.  Bitte führen Sie das Installationsprogramm erneut aus, sobald die ältere Version deinstalliert und der Explorer neu gestartet wurde.</String>

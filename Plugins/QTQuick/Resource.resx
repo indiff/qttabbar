@@ -160,6 +160,15 @@
   <data name="Menu.SelectAll" xml:space="preserve">
     <value>Select All (Ctrl+A)</value>
   </data>
+  <data name="Menu.OpenEFCompat" xml:space="preserve">
+    <value>Open EFCompat</value>
+  </data>
+  <data name="Error.EFCompatMissing" xml:space="preserve">
+    <value>EFCompat is not installed. Run the QTTabBar installer and select EFCompat.</value>
+  </data>
+  <data name="Error.EFCompatStart" xml:space="preserve">
+    <value>Could not start EFCompat: </value>
+  </data>
   <data name="Error.CurrentDirectoryMissing" xml:space="preserve">
     <value>The current directory has been deleted.</value>
   </data>
@@ -279,5 +288,14 @@
   </data>
   <data name="Menu.SelectAll.zh-CN" xml:space="preserve">
     <value>全选 (Ctrl+A)</value>
+  </data>
+  <data name="Menu.OpenEFCompat.zh-CN" xml:space="preserve">
+    <value>打开 EFCompat</value>
+  </data>
+  <data name="Error.EFCompatMissing.zh-CN" xml:space="preserve">
+    <value>未安装 EFCompat。请运行 QTTabBar 安装程序并选择 EFCompat。</value>
+  </data>
+  <data name="Error.EFCompatStart.zh-CN" xml:space="preserve">
+    <value>无法启动 EFCompat：</value>
   </data>
 </root>

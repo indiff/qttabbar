@@ -47,6 +47,8 @@ Patch dialog sequence:
       <DialogRef Id="CustomWelcomeEulaDlg" />
 
 
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="SetEFCompatGui" Order="1">(NOT REMOVE) AND EFCOMPAT = 1</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="EFCompatGui" Order="2">(NOT REMOVE) AND EFCOMPAT = 1</Publish>
       <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999">1</Publish>
       
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
@@ -57,7 +59,7 @@ Patch dialog sequence:
       <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
       <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
 
-      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="ProgressDlg">NOT Installed</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="CustomWelcomeEulaDlg">NOT Installed</Publish>
 
       <InstallUISequence>
         <Show Dialog="WelcomeDlg" Before="CustomWelcomeEulaDlg">NOT Installed</Show>

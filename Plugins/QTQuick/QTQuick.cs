@@ -247,6 +247,7 @@ namespace Qwop {
                 menu.Items.Add(new ToolStripMenuItem(QTQuickLocalization.Get("Menu.ExceptionLog")));
                 menu.Items.Add(new ToolStripMenuItem(QTQuickLocalization.Get("Menu.QTTabBarLog")));
                 menu.Items.Add(new ToolStripMenuItem(QTQuickLocalization.Get("Menu.SelectAll")));
+                menu.Items.Add(new ToolStripMenuItem(QTQuickLocalization.Get("Menu.OpenEFCompat")));
                 fFirstMenuDropDown = false;
             }
            
@@ -277,6 +278,73 @@ namespace Qwop {
       
         public void OnDropDownItemClick(ToolStripItem item, MouseButtons mouseButton) {
             // user clicked the dropdown menu item of this plugin button dropdown.
+
+            if (mouseButton == MouseButtons.Left &&
+                item.Text == QTQuickLocalization.Get("Menu.OpenEFCompat"))
+            {
+                string installDirectory = null;
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"Software\QTTabBar"))
+                {
+                    if (key != null)
+                    {
+                        installDirectory = key.GetValue("InstallLocation") as string;
+                    }
+                }
+
+                if (String.IsNullOrWhiteSpace(installDirectory))
+                {
+                    string assemblyLocation = typeof(QTQuickButton).Assembly.Location;
+                    if (!String.IsNullOrWhiteSpace(assemblyLocation))
+                    {
+                        try
+                        {
+                            string pluginDirectory = Path.GetDirectoryName(assemblyLocation);
+                            DirectoryInfo pluginDirectoryInfo = new DirectoryInfo(pluginDirectory);
+                            if (pluginDirectoryInfo.Parent != null)
+                            {
+                                installDirectory = pluginDirectoryInfo.Parent.FullName;
+                            }
+                        }
+                        catch (ArgumentException ex)
+                        {
+                            MessageBox.Show(QTQuickLocalization.Get("Error.EFCompatStart") + ex.Message);
+                            return;
+                        }
+                    }
+                }
+
+                if (String.IsNullOrWhiteSpace(installDirectory))
+                {
+                    MessageBox.Show(QTQuickLocalization.Get("Error.EFCompatMissing"));
+                    return;
+                }
+
+                string efCompatPath = Path.Combine(installDirectory, "EFCompat", "efcompat.exe");
+                if (!File.Exists(efCompatPath))
+                {
+                    MessageBox.Show(QTQuickLocalization.Get("Error.EFCompatMissing"));
+                    return;
+                }
+
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = efCompatPath,
+                       //  Arguments = "gui",
+                        UseShellExecute = true
+                    });
+                }
+                catch (System.ComponentModel.Win32Exception ex)
+                {
+                    MessageBox.Show(QTQuickLocalization.Get("Error.EFCompatStart") + ex.Message);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    MessageBox.Show(QTQuickLocalization.Get("Error.EFCompatStart") + ex.Message);
+                }
+                return;
+            }
 
             int idx = menu.Items.IndexOf(item);
             string path = null;

@@ -261,6 +261,18 @@ namespace QTTabBarLib {
             }
         }
 
+        public string DefaultText {
+            get {
+                return strDefText;
+            }
+            set {
+                strDefText = value ?? string.Empty;
+                if(!tb.Focused) {
+                    RefreshText();
+                }
+            }
+        }
+
         public void RefreshText() {
             fSuppressTextChangeEvent = true;
             if(tb.Focused) {

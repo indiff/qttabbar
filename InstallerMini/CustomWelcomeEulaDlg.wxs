@@ -46,6 +46,8 @@
         <Control Id="LicenseText" Type="ScrollableText" X="130" Y="36" Width="226" Height="162" Sunken="yes" TabSkip="no">
           <Text SourceFile="!(loc.GPL_FILE)" />
         </Control>
+        <Control Id="EFCompatOption" Type="CheckBox" X="130" Y="204" Width="226" Height="18"
+                 Property="EFCOMPAT" CheckBoxValue="1" Text="!(loc.EFCOMPAT_OPTION)" />
       </Dialog>
     </UI>
     

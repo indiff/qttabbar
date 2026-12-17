@@ -1,4 +1,4 @@
-/* 
+ï»¿/* 
  *  MinHook - Minimalistic API Hook Library	
  *  Copyright (C) 2022 Tsuda Kageyu, indiff. All rights reserved.
  *  
@@ -55,7 +55,7 @@ namespace MinHook { namespace
 		std::vector<uintptr_t>	newIPs;
 	};
 
-	// –½—ß‘‚«‚İ—p\‘¢‘Ì
+	// ï¿½ï¿½ï¿½ßï¿½ï¿½ï¿½ï¿½ï¿½ï¿½İ—pï¿½\ï¿½ï¿½ï¿½ï¿½
 #pragma pack(push, 1)
 	struct JMP_REL
 	{
@@ -97,7 +97,7 @@ namespace MinHook
 			return MH_ERROR_ALREADY_INITIALIZED;
 		}
 
-		// “à•”ŠÖ”ƒoƒbƒtƒ@‚Ì‰Šú‰»
+		// ï¿½ï¿½ï¿½ï¿½Öï¿½ï¿½oï¿½bï¿½tï¿½@ï¿½Ìï¿½ï¿½ï¿½ï¿½ï¿½
 		InitializeBuffer();
 
 		gIsInitialized = true;
@@ -113,7 +113,7 @@ namespace MinHook
 			return MH_ERROR_NOT_INITIALIZED;
 		}
 
-		// ‚·‚×‚Ä‚ÌƒtƒbƒN‚ğ‰ğœ
+		// ï¿½ï¿½ï¿½×‚Ä‚Ìƒtï¿½bï¿½Nï¿½ï¿½ï¿½ï¿½
 		for (std::vector<HOOK_ENTRY>::const_iterator hook = gHooks.begin();
 			hook != gHooks.end(); hook++)
 		{
@@ -132,7 +132,7 @@ namespace MinHook
 		std::vector<HOOK_ENTRY> v;
 		gHooks.swap(v);
 
-		// “à•”ŠÖ”ƒoƒbƒtƒ@‚ÌŠJ•ú
+		// ï¿½ï¿½ï¿½ï¿½Öï¿½ï¿½oï¿½bï¿½tï¿½@ï¿½ÌŠJï¿½ï¿½
 		UninitializeBuffer();
 
 		gIsInitialized = false;
@@ -161,7 +161,7 @@ namespace MinHook
 
 		if (pHook == NULL)
 		{
-			// ƒgƒ‰ƒ“ƒ|ƒŠƒ“ŠÖ”‚ğì¬‚·‚é
+			// ï¿½gï¿½ï¿½ï¿½ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½Öï¿½ï¿½ï¿½ì¬ï¿½ï¿½ï¿½ï¿½
 			CREATE_TREMPOLINE_T ct = { 0 };
 			ct.pTarget = pTarget;
 			if (!CreateTrampolineFunction(ct))
@@ -203,7 +203,7 @@ namespace MinHook
 			}
 #endif
 
-			// ƒ^[ƒQƒbƒgŠÖ”‚ÌƒoƒbƒNƒAƒbƒv‚ğ‚Æ‚é
+			// ï¿½^ï¿½[ï¿½Qï¿½bï¿½gï¿½Öï¿½ï¿½Ìƒoï¿½bï¿½Nï¿½Aï¿½bï¿½vï¿½ï¿½Æ‚ï¿½
 			void* pBackup = AllocateDataBuffer(NULL, sizeof(JMP_REL));
 			if (pBackup == NULL)
 			{
@@ -213,7 +213,7 @@ namespace MinHook
 
 			memcpy(pBackup, pTarget, sizeof(JMP_REL));
 
-			// ’†ŒpŠÖ”‚ğì¬‚·‚é
+			// ï¿½ï¿½ï¿½pï¿½Öï¿½ï¿½ï¿½ì¬ï¿½ï¿½ï¿½ï¿½
 #if defined _M_X64
 			void* pRelay = AllocateCodeBuffer(pTarget, sizeof(JMP_ABS));
 			if (pRelay == NULL)
@@ -226,7 +226,7 @@ namespace MinHook
 #endif
 			CommitBuffer();
 
-			// ƒtƒbƒNî•ñ‚Ì“o˜^
+			// ï¿½tï¿½bï¿½Nï¿½ï¿½ï¿½Ì“oï¿½^
 			HOOK_ENTRY hook = { 0 };
 			hook.pTarget = pTarget;
 			hook.pDetour = pDetour;
@@ -245,7 +245,7 @@ namespace MinHook
 
 		}
 
-		// OUTˆø”‚Ìˆ—
+		// OUTï¿½ï¿½ï¿½ï¿½ï¿½Ìï¿½ï¿½ï¿½
 		*ppOriginal = pHook->pTrampoline;
 		
 		return MH_OK;
@@ -271,7 +271,7 @@ namespace MinHook
 			return MH_ERROR_ENABLED;
 		}
 
-		// ƒ^[ƒQƒbƒgŠÖ”‚Ì–`“ª‚ÉA’†ŒpŠÖ”‚Ü‚½‚ÍƒtƒbƒNŠÖ”‚Ö‚ÌƒWƒƒƒ“ƒv‚ğ‘‚«‚Ş
+		// ï¿½^ï¿½[ï¿½Qï¿½bï¿½gï¿½Öï¿½ï¿½Ì–`ï¿½ï¿½ï¿½ÉAï¿½ï¿½ï¿½pï¿½Öï¿½ï¿½Ü‚ï¿½ï¿½Íƒtï¿½bï¿½Nï¿½Öï¿½ï¿½Ö‚ÌƒWï¿½ï¿½ï¿½ï¿½ï¿½vï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		{
 			ScopedThreadExclusive tex(pHook->oldIPs, pHook->newIPs);
 
@@ -314,7 +314,7 @@ namespace MinHook
 			return MH_ERROR_DISABLED;
 		}
 
-		// ƒ^[ƒQƒbƒgŠÖ”‚Ì–`“ª‚ğ‘‚«–ß‚·‚¾‚¯B‘¼‚ÍÄ—˜—p‚Ì‚½‚ßc‚µ‚Ä‚¨‚­
+		// ï¿½^ï¿½[ï¿½Qï¿½bï¿½gï¿½Öï¿½ï¿½Ì–`ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Bï¿½ï¿½ï¿½ÍÄ—ï¿½ï¿½pï¿½Ì‚ï¿½ï¿½ßcï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½
 		{
 			ScopedThreadExclusive tex(pHook->oldIPs, pHook->newIPs);
 
@@ -353,7 +353,7 @@ namespace MinHook { namespace
 		static const DWORD PageExecuteMask 
 			= (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY); 
 
-		// –¢Š„‚è“–‚Ä‚âÀs•s‰Â”\‚È—Ìˆæ‚ğƒ`ƒFƒbƒN
+		// ï¿½ï¿½ï¿½ï¿½ï¿½è“–ï¿½Ä‚ï¿½ï¿½ï¿½sï¿½sï¿½Â”\ï¿½È—Ìˆï¿½ï¿½`ï¿½Fï¿½bï¿½N
 		MEMORY_BASIC_INFORMATION mi = { 0 };
 		VirtualQuery(pAddress, &mi, sizeof(mi));
 

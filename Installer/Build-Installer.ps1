@@ -104,9 +104,13 @@ if ($Auto) {
 # Visual Studio 2022 install.
 $msbuild = (Get-Command msbuild -ErrorAction SilentlyContinue).Source
 if (-not $msbuild) {
+    $msbuild = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $msbuild) {
     $msbuild = Get-ChildItem "C:\Program Files*\Microsoft Visual Studio\2022\*\MSBuild\Current\Bin\MSBuild.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
 }
 if (-not $msbuild) { throw "MSBuild.exe not found" }
+
 
 # Build the code projects explicitly rather than the whole .sln: the solution
 # also contains Installer.wixproj, which msbuild builds in parallel before the
@@ -135,10 +139,10 @@ foreach ($proj in $managedProjects) {
     if ($LASTEXITCODE -ne 0) { throw "build failed: $proj" }
 }
 
-# Native hook, both platforms. Use v143 for release packaging so both projects
+# Native hook, both platforms. Use v145 for release packaging so both projects
 # build with the same toolset on VS2022+ runners. QTHookLib links libMinHook, so
 # build that first for each platform. Win32 -> QTHookLib32.dll, x64 -> ...64.dll.
-$vcProps = @('/p:PlatformToolset=v143', '/p:WindowsTargetPlatformVersion=10.0')
+$vcProps = @('/p:PlatformToolset=v145', '/p:WindowsTargetPlatformVersion=10.0')
 foreach ($plat in @('Win32', 'x64')) {
     & $msbuild "$root\MinHook\libMinHook.vcxproj" /p:Configuration=Release /p:Platform=$plat $vcProps /nologo /v:minimal
     if ($LASTEXITCODE -ne 0) { throw "libMinHook $plat build failed" }
@@ -147,6 +151,14 @@ foreach ($plat in @('Win32', 'x64')) {
 }
 
     & $msbuild "$root\InstallerHelper\InstallerHelper.vcxproj" /p:Configuration=Release /p:Platform=Win32 $vcProps /nologo /v:minimal
+
+# EFCompat: the classic Explorerframe loader (efcompat.exe) and its hook DLL
+# (efcompatcore.dll). x64 only - the patch targets 64-bit explorer.exe.
+foreach ($proj in @("EFCompat\efcompatcore\efcompatcore.vcxproj",
+                    "EFCompat\efcompat\efcompat.vcxproj")) {
+    & $msbuild "$root\$proj" /p:Configuration=Release /p:Platform=x64 $vcProps /nologo /v:minimal
+    if ($LASTEXITCODE -ne 0) { throw "EFCompat build failed: $proj" }
+}
 
 
 # --- 3. Build the MSI ---------------------------------------------------

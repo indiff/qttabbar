@@ -102,6 +102,13 @@ Language="1033"
                         </File>
                       <RemoveRegistryKey Id="Remove_Plugins_RegValue" Action="removeOnInstall" Root="HKCU" Key="Software\QTTabBar\Plugins" />
                     </Component>
+                    <Component Id="EverythingSDK32" Guid="3A93E660-36B9-416B-8BB3-1C70D4E5B8C2" Win64="no" DisableRegistryReflection="no">
+                      <File Id="EverythingSDK32Dll" Name="Everything32.dll" Source="..\QTTabBar\Resources\EverythingSDK\Everything32.dll" KeyPath="yes" />
+                    </Component>
+                    <Component Id="EverythingSDK64" Guid="2F23F420-6441-46EA-9A5A-1BE26B5DE9AB" Win64="yes" DisableRegistryReflection="yes">
+                      <Condition>VersionNT64</Condition>
+                      <File Id="EverythingSDK64Dll" Name="Everything64.dll" Source="..\QTTabBar\Resources\EverythingSDK\Everything64.dll" KeyPath="yes" />
+                    </Component>
 
                   <!-- Add by qwop   end -->
                   <?foreach arch in x86;x64 ?>
@@ -144,6 +151,7 @@ Language="1033"
                             <?endif?>
                             <RegistryKey Root="HKLM" Key="Software\QTTabBar" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
                               <RegistryValue Name="InstallDate" Value="[Date] [Time]" Type="string" Action="write" KeyPath ="yes" />
+                              <RegistryValue Name="InstallLocation" Value="[INSTALLLOCATION]" Type="string" Action="write" />
                             </RegistryKey>
                         </Component>
                   <!--<Component Id="deletePlugins" >
@@ -215,6 +223,83 @@ Language="1033"
                             </Component>
                         <?endforeach ?>
                     <?endforeach ?>
+
+                  <!-- EFCompat files are optional and default to selected in the setup UI. -->
+                  <Directory Id="EFCompatDir" Name="EFCompat">
+                    <Component Id="EFCompatExe" Win64="yes" Guid="ABDF8BA5-C7C5-4463-9FF9-9DEA194F8E9C" DisableRegistryReflection="yes">
+                      <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                      <File Id="efcompat_exe" Name="efcompat.exe" Source="..\EFCompat\bin\Release\efcompat.exe" KeyPath="yes" />
+                    </Component>
+                    <Component Id="EFCompatCore" Win64="yes" Guid="0C965959-238F-4235-9ED7-B78D89D6D508" DisableRegistryReflection="yes">
+                      <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                      <File Id="efcompat_core" Name="efcompatcore.dll" Source="..\EFCompat\bin\Release\efcompatcore.dll" KeyPath="yes" />
+                    </Component>
+                    <Component Id="EFCompatConfig" Win64="yes" Guid="DA0D9AD4-149A-4748-BCB8-2090F3D27B3C" DisableRegistryReflection="yes">
+                      <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                      <File Id="efcompat_ini" Name="config.ini" Source="..\EFCompat\config.ini" KeyPath="yes" />
+                    </Component>
+                    <Component Id="EFCompatContextMenu" Win64="yes" Guid="CF8E0A91-CC20-48C1-9887-0C4427C02057" DisableRegistryReflection="yes">
+                      <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                      <RegistryKey Root="HKCR" Key="Directory\shell\QTTabBarEFCompat" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                        <RegistryValue Type="string" Value="QTTabBar EFCompat" KeyPath="yes" />
+                        <RegistryValue Name="MUIVerb" Type="string" Value="QTTabBar EFCompat" />
+                        <RegistryValue Name="Icon" Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot;,0" />
+                        <RegistryKey Key="command" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                          <RegistryValue Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; gui" />
+                        </RegistryKey>
+                      </RegistryKey>
+                      <RegistryKey Root="HKCR" Key="Folder\shell\QTTabBarEFCompat" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                        <RegistryValue Type="string" Value="QTTabBar EFCompat" KeyPath="no" />
+                        <RegistryValue Name="MUIVerb" Type="string" Value="QTTabBar EFCompat" />
+                        <RegistryValue Name="Icon" Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot;,0" />
+                        <RegistryKey Key="command" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                          <RegistryValue Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; gui" />
+                        </RegistryKey>
+                      </RegistryKey>
+                      <RegistryKey Root="HKCR" Key="Directory\Background\shell\QTTabBarEFCompat" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                        <RegistryValue Type="string" Value="QTTabBar EFCompat" KeyPath="no" />
+                        <RegistryValue Name="MUIVerb" Type="string" Value="QTTabBar EFCompat" />
+                        <RegistryValue Name="Icon" Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot;,0" />
+                        <RegistryKey Key="command" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                          <RegistryValue Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; gui" />
+                        </RegistryKey>
+                      </RegistryKey>
+                      <RegistryKey Root="HKCR" Key="DesktopBackground\Shell\QTTabBarEFCompat" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                        <RegistryValue Type="string" Value="QTTabBar EFCompat" KeyPath="no" />
+                        <RegistryValue Name="MUIVerb" Type="string" Value="QTTabBar EFCompat" />
+                        <RegistryValue Name="Icon" Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot;,0" />
+                        <RegistryKey Key="command" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                          <RegistryValue Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; gui" />
+                        </RegistryKey>
+                      </RegistryKey>
+                    </Component>
+                    <Directory Id="EFCompatPayloadDir" Name="payload">
+                      <Directory Id="EFCompatSystemResourcesDir" Name="SystemResources">
+                        <Component Id="EFCompatMun" Win64="yes" Guid="3A658272-365C-44E0-96A7-6FEBA3B9E77B" DisableRegistryReflection="yes">
+                          <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                          <File Id="efcompat_mun" Name="explorerframe.dll.mun" Source="..\EFCompat\efcompat\payload\SystemResources\explorerframe.dll.mun" KeyPath="yes" />
+                        </Component>
+                      </Directory>
+                      <Directory Id="EFCompatPayloadX64Dir" Name="x64">
+                        <Component Id="EFCompatPayloadX64" Win64="yes" Guid="3F8C349F-C7E7-4171-BC52-56F3EA8BF1F3" DisableRegistryReflection="yes">
+                          <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                          <File Id="efcompat_payload_x64" Name="explorerframe.dll" Source="..\EFCompat\efcompat\payload\x64\explorerframe.dll" KeyPath="yes" />
+                        </Component>
+                        <Directory Id="EFCompatPayloadEnUsDir" Name="en-US">
+                          <Component Id="EFCompatMuiEnUs" Win64="yes" Guid="608F6828-7B7D-41D1-B69C-84E5F8E9D1F6" DisableRegistryReflection="yes">
+                            <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                            <File Id="efcompat_mui_en_us" Name="explorerframe.dll.mui" Source="..\EFCompat\efcompat\payload\x64\en-US\explorerframe.dll.mui" KeyPath="yes" />
+                          </Component>
+                        </Directory>
+                        <Directory Id="EFCompatPayloadZhCnDir" Name="zh-CN">
+                          <Component Id="EFCompatMuiZhCn" Win64="yes" Guid="67FDEFC3-53E4-47C7-B2CA-A576E29B1298" DisableRegistryReflection="yes">
+                            <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
+                            <File Id="efcompat_mui_zh_cn" Name="explorerframe.dll.mui" Source="..\EFCompat\efcompat\payload\x64\zh-CN\explorerframe.dll.mui" KeyPath="yes" />
+                          </Component>
+                        </Directory>
+                      </Directory>
+                    </Directory>
+                  </Directory>
                 </Directory>
             </Directory>
         </Directory>
@@ -225,7 +310,17 @@ Language="1033"
             <ComponentRef Id="BandObjectLib" />
             <ComponentRef Id="QTPluginLib" />
             <ComponentRef Id="QTTabBar" />
-           
+            <ComponentRef Id="EverythingSDK32" />
+            <ComponentRef Id="EverythingSDK64" />
+            <ComponentRef Id="EFCompatExe" />
+            <ComponentRef Id="EFCompatCore" />
+            <ComponentRef Id="EFCompatConfig" />
+            <ComponentRef Id="EFCompatContextMenu" />
+            <ComponentRef Id="EFCompatMun" />
+            <ComponentRef Id="EFCompatPayloadX64" />
+            <ComponentRef Id="EFCompatMuiEnUs" />
+            <ComponentRef Id="EFCompatMuiZhCn" />
+
 
             <?foreach arch in x86;x64 ?>
                 <!-- RegKeys -->
@@ -253,6 +348,22 @@ Language="1033"
         <CustomAction Id="SetRuntime4" Property="RUNTIMEVERSION" Value="v4.0.30319" />
         <CustomAction Id="SetRuntimeNot4" Property="RUNTIMEVERSION" Value="v2.0.50727" />
 
+        <!-- EFCompat: deploy the classic explorerframe.dll and register the logon
+             watchdog. Failures are logged to [INSTALLLOCATION]EFCompat\logs. -->
+        <CustomAction Id="SetEFCompatInstall" Property="WixQuietExecCmdLine"
+                      Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; install /quiet /no-download" />
+        <CustomAction Id="EFCompatInstall" BinaryKey="WixCA" DllEntry="WixQuietExec"
+                      Impersonate="yes" Return="ignore" />
+        <CustomAction Id="SetEFCompatGui" Property="WixQuietExecCmdLine"
+                      Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; gui" />
+        <CustomAction Id="EFCompatGui" BinaryKey="WixCA" DllEntry="WixQuietExec"
+                      Impersonate="yes" Return="ignore" />
+
+        <CustomAction Id="SetEFCompatUninstall" Property="WixQuietExecCmdLine"
+                      Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; uninstall /quiet" />
+        <CustomAction Id="EFCompatUninstall" BinaryKey="WixCA" DllEntry="WixQuietExec"
+                      Impersonate="yes" Return="ignore" />
+
         
         <Condition Message="!(loc.REQUIRE_NET_FRAMEWORK)">
             <![CDATA[Installed OR NETFRAMEWORK35 OR NETFRAMEWORK40CLIENT]]>
@@ -261,6 +372,10 @@ Language="1033"
         <InstallExecuteSequence>
             <Custom Action="PreventDowngrading" After="FindRelatedProducts">NEWPRODUCTFOUND</Custom>
             <Custom Action="HideBars" Before="InstallValidate">(NOT UPGRADINGPRODUCTCODE) AND REMOVE</Custom>
+            <Custom Action="SetEFCompatInstall" After="InstallFiles">NOT REMOVE AND EFCOMPAT = 1</Custom>
+            <Custom Action="EFCompatInstall" After="SetEFCompatInstall">NOT REMOVE AND EFCOMPAT = 1</Custom>
+            <Custom Action="SetEFCompatUninstall" Before="RemoveFiles">REMOVE~="ALL"</Custom>
+            <Custom Action="EFCompatUninstall" After="SetEFCompatUninstall">REMOVE~="ALL"</Custom>
           <!--- After="InstallInitialize"-->
             <RemoveExistingProducts Overridable="no"  Before="InstallInitialize" />
         </InstallExecuteSequence>
@@ -289,6 +404,7 @@ Language="1033"
         </UI>
       
       <Property Id="ALLUSERS" Value="1" />
+        <Property Id="EFCOMPAT" Value="1" Secure="yes" />
         <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.CLOSE_TABS)" />
         <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
         <UIRef Id="CustomWixUI_Minimal" />

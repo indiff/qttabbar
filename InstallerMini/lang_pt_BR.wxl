@@ -9,6 +9,7 @@
   <String Id="DESKTOP_TOOL">Ferramenta de Desktop QTTab</String>
 
   <String Id="QTTABBAR_ATUOLOADER">QTTabBar AutoLoader</String>
+  <String Id="EFCOMPAT_OPTION">Instalar EFCompat (compatibilidade com o Explorer clássico)</String>
 
   <String Id="ALREADY_INSTALLED">Versão mais recente já instalada.</String>
   <String Id="DETECTED_OLD_VERSION">O instalador detectou que uma versão mais antiga do QTTabBar está instalada.  Devido a uma alteração nos instaladores, você deve desinstalar manualmente esta versão mais antiga e reiniciar o Explorer antes de continuar.  Por favor, execute o instalador novamente uma vez que a versão mais antiga é desinstalada e o Explorer foi reiniciado.</String>
