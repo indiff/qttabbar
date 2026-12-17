@@ -233,18 +233,6 @@ Language="1033"
                           <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
                           <File Id="efcompat_payload_x64" Name="explorerframe.dll" Source="..\EFCompat\efcompat\payload\x64\explorerframe.dll" KeyPath="yes" />
                         </Component>
-                        <Directory Id="EFCompatPayloadEnUsDir" Name="en-US">
-                          <Component Id="EFCompatMuiEnUs" Win64="yes" Guid="C35CE3FB-60DE-4EAF-B95C-DF9B0586C536" DisableRegistryReflection="yes">
-                            <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
-                            <File Id="efcompat_mui_en_us" Name="explorerframe.dll.mui" Source="..\EFCompat\efcompat\payload\x64\en-US\explorerframe.dll.mui" KeyPath="yes" />
-                          </Component>
-                        </Directory>
-                        <Directory Id="EFCompatPayloadZhCnDir" Name="zh-CN">
-                          <Component Id="EFCompatMuiZhCn" Win64="yes" Guid="B68F8E21-D67C-4FA3-B1AB-77380899491D" DisableRegistryReflection="yes">
-                            <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
-                            <File Id="efcompat_mui_zh_cn" Name="explorerframe.dll.mui" Source="..\EFCompat\efcompat\payload\x64\zh-CN\explorerframe.dll.mui" KeyPath="yes" />
-                          </Component>
-                        </Directory>
                       </Directory>
                     </Directory>
                   </Directory>
@@ -417,8 +405,6 @@ Language="1033"
             <ComponentRef Id="EFCompatContextMenu" />
             <ComponentRef Id="EFCompatMun" />
             <ComponentRef Id="EFCompatPayloadX64" />
-            <ComponentRef Id="EFCompatMuiEnUs" />
-            <ComponentRef Id="EFCompatMuiZhCn" />
 
           <!-- add by qwop -->
             <?foreach arch in x86;x64 ?>

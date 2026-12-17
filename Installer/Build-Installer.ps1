@@ -160,6 +160,36 @@ foreach ($proj in @("EFCompat\efcompatcore\efcompatcore.vcxproj",
     if ($LASTEXITCODE -ne 0) { throw "EFCompat build failed: $proj" }
 }
 
+# Stage the classic x64 ExplorerFrame payload used by the installer. Keep the
+# URL and hash in sync with EFCompat\efcompatcore\src\payload.cpp and config.ini.
+$payloadPath = Join-Path $root "EFCompat\efcompat\payload\x64\explorerframe.dll"
+$payloadHash = "22689659425C7CB765A2D908E84A075482D4CA8ABC0E9261C2D6B07BF71D89AD"
+$payloadUrl = "https://msdl.microsoft.com/download/symbols/explorerframe.dll/3691089927d000/explorerframe.dll"
+$payloadDir = Split-Path $payloadPath -Parent
+New-Item -ItemType Directory -Force -Path $payloadDir | Out-Null
+
+$existingHash = if (Test-Path $payloadPath) {
+    (Get-FileHash -Path $payloadPath -Algorithm SHA256).Hash
+} else {
+    ""
+}
+if ($existingHash -ne $payloadHash) {
+    $downloadPath = "$payloadPath.download"
+    try {
+        Invoke-WebRequest -Uri $payloadUrl -OutFile $downloadPath -ErrorAction Stop
+        $downloadHash = (Get-FileHash -Path $downloadPath -Algorithm SHA256).Hash
+        if ($downloadHash -ne $payloadHash) {
+            throw "Downloaded explorerframe.dll SHA-256 mismatch: $downloadHash"
+        }
+        Move-Item -Path $downloadPath -Destination $payloadPath -Force
+    }
+    finally {
+        if (Test-Path $downloadPath) {
+            Remove-Item -Path $downloadPath -Force
+        }
+    }
+}
+Write-Host "Verified EFCompat payload: $payloadPath"
 
 # --- 3. Build the MSI ---------------------------------------------------
 

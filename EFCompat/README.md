@@ -120,7 +120,7 @@ Running `efcompat.exe` without arguments (or using `efcompat.exe gui`) opens the
 `InstallerMini/Installer.wxs` 同样加了组件和动作；该安装器没有"先杀 Explorer"的动作，所以补丁在
 下一次 Explorer 启动（看门狗）或用户手动 `restart` 后生效；并在 `InstallerMini.wixproj` 里补了 `WixUtilExtension`。
 
-`Installer/Build-Installer.ps1` 在打包 MSI 前先构建两个 EFCompat 工程（x64 Release）。
+`Installer/Build-Installer.ps1` 在打包 MSI 前先构建两个 EFCompat 工程（x64 Release），并从 Microsoft 符号服务器下载经典 x64 `explorerframe.dll`，校验 SHA-256 后再打包。MUI 文件不会从仓库静态打包；EFCompat 安装时会从目标 Windows 的 `SystemResources` 和 `System32` 复制 MUN/MUI 文件，以匹配目标系统实际安装的语言。
 
 ## 4. 构建
 
