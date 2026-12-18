@@ -72,6 +72,8 @@ bool ParseOptions(int argc, wchar_t** argv, Options& options) {
             options.once = true;
         } else if (flag == L"force") {
             options.force = true;
+        } else if (flag == L"startup") {
+            options.startup = true;
         } else if (flag.rfind(L"timeout:", 0) == 0) {
             options.timeoutSeconds = _wtoi(flag.c_str() + 8);
             if (options.timeoutSeconds <= 0)
@@ -105,7 +107,7 @@ int RunCommandLine(int argc, wchar_t** argv) {
     }
 
     if (options.command == L"gui")
-        return RunGui();
+        return RunGui(options.startup);
 
     if (options.command == L"help" || options.command == L"?") {
         PrintUsage();

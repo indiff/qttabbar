@@ -204,14 +204,6 @@ Language="1033"
                           <RegistryValue Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; gui" />
                         </RegistryKey>
                       </RegistryKey>
-                      <RegistryKey Root="HKCR" Key="Directory\Background\shell\QTTabBarEFCompat" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
-                        <RegistryValue Type="string" Value="QTTabBar EFCompat" KeyPath="no" />
-                        <RegistryValue Name="MUIVerb" Type="string" Value="QTTabBar EFCompat" />
-                        <RegistryValue Name="Icon" Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot;,0" />
-                        <RegistryKey Key="command" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
-                          <RegistryValue Type="string" Value="&quot;[INSTALLLOCATION]EFCompat\efcompat.exe&quot; gui" />
-                        </RegistryKey>
-                      </RegistryKey>
                       <RegistryKey Root="HKCR" Key="DesktopBackground\Shell\QTTabBarEFCompat" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
                         <RegistryValue Type="string" Value="QTTabBar EFCompat" KeyPath="no" />
                         <RegistryValue Name="MUIVerb" Type="string" Value="QTTabBar EFCompat" />
@@ -288,6 +280,16 @@ Language="1033"
                                 <RegistryValue Value="{B3FFB6A3-3BC5-4D2F-8C49-6432D7174A3E}" Type="string" Action="write" KeyPath="yes"/>
                             </RegistryKey>
                         </Component>
+                        <Component Id="ContextMenuQTEFCompatHandlerReg_$(var.arch)" Win64="$(var.win64)" DisableRegistryReflection="$(var.win64)">
+                            <?if $(var.arch) = x64?>
+                                <Condition>VersionNT64</Condition>
+                            <?endif?>
+                            <RemoveRegistryKey Root="HKCR" Key="Directory\Background\shell\QTTabBarEFCompat" Action="removeOnInstall" />
+                            <RemoveRegistryKey Root="HKCR" Key="Directory\Background\shell\QTTabBarEFCompat" Action="removeOnUninstall" />
+                            <RegistryKey Root="HKCR" Key="Directory\Background\shellex\ContextMenuHandlers\QTTabBar EFCompat" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                <RegistryValue Value="{8AE1A0CE-4A02-48A5-99A6-D2D0A7C950F8}" Type="string" Action="write" KeyPath="yes"/>
+                            </RegistryKey>
+                        </Component>
                         <Component Id="InstallDate_$(var.arch)" Win64="$(var.win64)" DisableRegistryReflection="$(var.win64)">
                             <?if $(var.arch) = x64?>
                                 <Condition>VersionNT64</Condition>
@@ -312,7 +314,7 @@ Language="1033"
                         <!-- COM Objects  Computer\HKEY_CLASSES_ROOT\CLSID\{D2BF470E-ED1C-487F-A777-2BD8835EB6CE}
                         Computer\HKEY_CURRENT_USER\Software\QTTabBar
                         -->
-                        <?foreach compName in QTTabBarClass;QTButtonBar;QTCoTaskBarClass;AutoLoader;ContextMenuOptions ?>
+                        <?foreach compName in QTTabBarClass;QTButtonBar;QTCoTaskBarClass;AutoLoader;ContextMenuOptions;ContextMenuQTEFCompat ?>
                             <?if $(var.compName) = QTTabBarClass?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A333-2BD8835EB6CE}?>
                                 <?define compDesc = QTTabBar?>
@@ -328,6 +330,9 @@ Language="1033"
                             <?elseif $(var.compName) = ContextMenuOptions?>
                                 <?define compGUID = {B3FFB6A3-3BC5-4D2F-8C49-6432D7174A3E}?>
                                 <?define compDesc = QTTabBar Options?>
+                            <?elseif $(var.compName) = ContextMenuQTEFCompat?>
+                                <?define compGUID = {8AE1A0CE-4A02-48A5-99A6-D2D0A7C950F8}?>
+                                <?define compDesc = QTTabBar EFCompat?>
                             <?endif?>
                             <Component Id="$(var.compName)_$(var.arch)" Win64="$(var.win64)" DisableRegistryReflection="$(var.win64)">
                                 <?if $(var.compName) = QTCoTaskBarClass?>
@@ -422,6 +427,8 @@ Language="1033"
                 <ComponentRef Id="QTButtonBar_$(var.arch)" />
                 <ComponentRef Id="AutoLoader_$(var.arch)" />
                 <ComponentRef Id="ContextMenuOptions_$(var.arch)" />
+                <ComponentRef Id="ContextMenuQTEFCompat_$(var.arch)" />
+                <ComponentRef Id="ContextMenuQTEFCompatHandlerReg_$(var.arch)" />
             <?endforeach?>
 			
         </Feature>

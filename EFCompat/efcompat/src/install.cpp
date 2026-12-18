@@ -23,6 +23,9 @@
 
 namespace {
 
+constexpr wchar_t kStartupRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+constexpr wchar_t kStartupValueName[] = L"QTTabBar EFCompat";
+
 std::wstring LastCoreMessage(CoreModule& core) {
     wchar_t buffer[1024];
     buffer[0] = L'\0';
@@ -56,6 +59,52 @@ std::vector<std::wstring> ParseConsumerList(const std::wstring& value) {
 }
 
 } // namespace
+
+bool IsStartupEnabled() {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS)
+        return false;
+
+    DWORD type = 0;
+    DWORD size = 0;
+    LONG result = RegQueryValueExW(key, kStartupValueName, nullptr, &type, nullptr, &size);
+    RegCloseKey(key);
+    return result == ERROR_SUCCESS && type == REG_SZ && size >= sizeof(wchar_t);
+}
+
+bool SetStartupEnabled(bool enabled, std::wstring* error) {
+    HKEY key = nullptr;
+    LONG result = ERROR_SUCCESS;
+    if (enabled) {
+        DWORD disposition = 0;
+        result = RegCreateKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, nullptr, 0,
+                                 KEY_SET_VALUE, nullptr, &key, &disposition);
+        if (result == ERROR_SUCCESS) {
+            std::wstring command = L"\"" + ExePath() + L"\" gui /startup";
+            result = RegSetValueExW(key, kStartupValueName, 0, REG_SZ,
+                                    reinterpret_cast<const BYTE*>(command.c_str()),
+                                    static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t)));
+        }
+    } else {
+        result = RegOpenKeyExW(HKEY_CURRENT_USER, kStartupRunKey, 0, KEY_SET_VALUE, &key);
+        if (result == ERROR_FILE_NOT_FOUND)
+            return true;
+        if (result == ERROR_SUCCESS) {
+            result = RegDeleteValueW(key, kStartupValueName);
+            if (result == ERROR_FILE_NOT_FOUND)
+                result = ERROR_SUCCESS;
+        }
+    }
+
+    if (key)
+        RegCloseKey(key);
+    if (result != ERROR_SUCCESS) {
+        if (error)
+            *error = L"could not update the Windows startup entry: " + FormatWin32Error(result);
+        return false;
+    }
+    return true;
+}
 
 // ---------------------------------------------------------------------------
 // Core module
@@ -431,6 +480,12 @@ int RunUninstall(const Options& options) {
     bool healthy = StopWatchdog();
 
     std::wstring error;
+    if (!SetStartupEnabled(false, &error)) {
+        healthy = false;
+        LogLine(L"Warning: " + error);
+        if (!options.quiet)
+            OutLine(L"Warning: " + error);
+    }
     if (!RemoveWatchdogTask(&error)) {
         healthy = false;
         LogLine(L"Warning: " + error);

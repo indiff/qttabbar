@@ -65,19 +65,19 @@ efcompat.exe inject   [/quiet]
 efcompat.exe watch    [/quiet] [/once] [/timeout:<秒>]
 efcompat.exe status
 efcompat.exe restart  [/quiet]
-efcompat.exe gui
+efcompat.exe gui [/startup]
 ```
 
-Running `efcompat.exe` without arguments (or using `efcompat.exe gui`) opens the interactive control panel. Closing the window hides it in the notification area; use the tray icon to reopen it, toggle automatic injection for new Explorer processes, or exit. It starts in a compact view with Install, Restart Explorer, and an execution log; use View → Show advanced options for the remaining actions and install settings. The interface defaults to the Windows UI language (English or Simplified Chinese) and can be switched from the Language menu. Actions show their output and success/failure status, and request administrator elevation when needed.
+Running `efcompat.exe` without arguments (or using `efcompat.exe gui`) opens the interactive control panel. Closing the window hides it in the notification area; use the tray icon to reopen it, toggle automatic injection for new Explorer processes, toggle Windows startup, or exit. The startup option is also available in the window. When launched at logon, EFCompat stays hidden in the notification area, installs/enables EFCompat once, then restarts Explorer; startup launches request administrator elevation as needed. The panel starts in a compact view with Install, Restart Explorer, startup/monitoring settings, and an execution log; use View → Show advanced options for the remaining actions and install settings. The interface defaults to the Windows UI language (English or Simplified Chinese) and can be switched from the Language menu. Actions show their output and success/failure status, and request administrator elevation when needed.
 
 - `install`：检查 build ≥ 26100 → 写 `FrameConsumers`（仅在传了 `/consumers` 时）→ 调 `EfcEnsurePayload`
   （优先校验并使用随安装包发布的 `payload`，也可用本地 `/source`；只有未指定 `/no-download` 且配置允许时才联网下载）→ 根据 `MonitorNewExplorer` 设置注册登录看门狗任务并启动常驻看门狗（默认启用）→ 立即注入当前所有 `explorer.exe`。
 - `/gui` 会弹出安装结果对话框，等待至多 10 秒后报告当前 Explorer 进程中已加载 EFCompat 的数量，并提示重启电脑；无 `/gui` 时继续使用命令行输出。
 - 看门狗：`HKCU/HKLM` 无关，用 **`schtasks /SC ONLOGON /RU SYSTEM /RL HIGHEST`** 注册任务
   `QTTabBar EFCompat Watchdog`，命令为 `"<安装目录>\EFCompat\efcompat.exe" watch /quiet`。
-  常驻后每 100ms 枚举 `explorer.exe`，一旦出现新进程就用 `CreateRemoteThread` + `LoadLibraryW` 注入，
-  每个 PID 最多重试 3 次；单实例由命名互斥量保证。通知区菜单中的“监控并自动注入新 Explorer”选项会同时启用/停用当前看门狗与登录任务，
-  并将状态写入 `config.ini` 的 `[General] MonitorNewExplorer`；安装时尊重此设置。
+  常驻后每 100ms 枚举 `explorer.exe`，一旦出现新进程就用 `CreateRemoteThread` + `LoadLibraryW` 注入；
+  每个进程最多重试 3 次，已注入或重试耗尽的进程会缓存状态，不再反复扫描其完整模块列表，并在进程退出后清除缓存。单实例由命名互斥量保证。
+  通知区菜单中的“监控并自动注入新 Explorer”选项会同时启用/停用当前看门狗与登录任务，并将状态写入 `config.ini` 的 `[General] MonitorNewExplorer`；安装时尊重此设置。
 - 注入不依赖本机 kernel32 地址碰运气：先用 `GetModuleHandleExW(FROM_ADDRESS)` 找出 `LoadLibraryW`
   落在哪个模块（实际是 `kernelbase.dll`），再在目标进程的模块快照里取同名模块基址，按偏移算出
   目标进程内的函数地址，所以 ASLR/动态基址下也成立。32 位目标进程直接跳过（DLL 是 x64）。

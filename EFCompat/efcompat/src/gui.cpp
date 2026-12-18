@@ -44,6 +44,7 @@ constexpr int kStatusText = 206;
 constexpr int kLogEdit = 207;
 constexpr int kMonitorCheck = 208;
 constexpr int kExitInstruction = 209;
+constexpr int kStartupCheck = 210;
 constexpr int kHeaderText = 301;
 constexpr int kOptionsGroup = 302;
 constexpr int kConsumersLabel = 305;
@@ -56,8 +57,10 @@ constexpr UINT kChineseMenu = 403;
 constexpr UINT kTrayOpenMenu = 404;
 constexpr UINT kTrayMonitorMenu = 405;
 constexpr UINT kTrayExitMenu = 406;
+constexpr UINT kTrayStartupMenu = 407;
 constexpr UINT kTrayIconMessage = WM_APP + 3;
 constexpr UINT kShowWindowMessage = WM_APP + 4;
+constexpr UINT kStartupActionMessage = WM_APP + 5;
 constexpr UINT kTrayIconId = 1;
 constexpr UINT_PTR kTrayRetryTimer = 1;
 constexpr int kTrayRetryLimit = 10;
@@ -72,6 +75,7 @@ struct GuiState {
 	UINT taskbarCreatedMessage = 0;
 	bool busy = false;
 	bool expanded = false;
+	bool startupMode = false;
 	bool trayAdded = false;
 	int trayRetryCount = 0;
 	bool messageFiltersReady = true;
@@ -84,6 +88,7 @@ struct ActionContext {
 	bool noDownload = false;
 	bool restart = false;
 	bool monitorEnabled = false;
+	bool startupEnabled = false;
 	int timeoutSeconds = 30;
 	std::wstring consumers;
 	std::wstring source;
@@ -133,6 +138,7 @@ const wchar_t* ActionName(int action) {
 	case kStatusButton: return chinese ? L"刷新状态" : L"Refresh status";
 	case kRestartButton: return chinese ? L"重启 Explorer" : L"Restart Explorer";
 	case kMonitorCheck: return chinese ? L"监控新 Explorer 进程" : L"Monitor new Explorer processes";
+	case kStartupCheck: return chinese ? L"开机启动" : L"Start with Windows";
 	default: return chinese ? L"EFCompat 操作" : L"EFCompat action";
 	}
 }
@@ -184,6 +190,13 @@ DWORD WINAPI RunAction(LPVOID parameter) {
 			OutLine(L"Could not update Explorer monitoring: " + error);
 		break;
 	}
+	case kStartupCheck: {
+		std::wstring error;
+		result = SetStartupEnabled(context->startupEnabled, &error) ? 0 : 1;
+		if (result != 0)
+			OutLine(L"Could not update Windows startup: " + error);
+		break;
+	}
 	case kStatusButton:
 		options.command = L"status";
 		result = RunStatus(options);
@@ -204,7 +217,7 @@ DWORD WINAPI RunAction(LPVOID parameter) {
 void SetActionsEnabled(bool enabled) {
 	const int actions[] = {kInstallButton, kUninstallButton, kInjectButton, kWatchOnceButton,
 						   kStartWatchdogButton, kStopWatchdogButton, kStatusButton,
-						   kRestartButton, kMonitorCheck, kExitButton};
+						   kRestartButton, kMonitorCheck, kStartupCheck, kExitButton};
 	for (int id : actions)
 		EnableWindow(GetDlgItem(gState->window, id), enabled);
 }
@@ -226,6 +239,7 @@ void ApplyLayout() {
 	SetVisible(kInstallButton, true);
 	SetVisible(kRestartButton, true);
 	SetVisible(kMonitorCheck, true);
+	SetVisible(kStartupCheck, true);
 	SetVisible(kLogEdit, true);
 	SetVisible(kExitInstruction, true);
 	SetVisible(kExitButton, true);
@@ -240,6 +254,7 @@ void ApplyLayout() {
 		const int x[] = {18, 234, 450, 666};
 		SetWindowPos(GetDlgItem(gState->window, kOptionsGroup), nullptr, 18, 43, 850, 145, SWP_NOZORDER);
 		SetWindowPos(GetDlgItem(gState->window, kMonitorCheck), nullptr, 32, 158, 600, 22, SWP_NOZORDER);
+		SetWindowPos(GetDlgItem(gState->window, kStartupCheck), nullptr, 650, 158, 200, 22, SWP_NOZORDER);
 		SetWindowPos(GetDlgItem(gState->window, kInstallButton), nullptr, x[0], 198, 202, 32, SWP_NOZORDER);
 		SetWindowPos(GetDlgItem(gState->window, kUninstallButton), nullptr, x[1], 198, 202, 32, SWP_NOZORDER);
 		SetWindowPos(GetDlgItem(gState->window, kInjectButton), nullptr, x[2], 198, 202, 32, SWP_NOZORDER);
@@ -260,7 +275,8 @@ void ApplyLayout() {
 		SetWindowPos(GetDlgItem(gState->window, kRestartButton), nullptr, 36 + buttonWidth,
 					 18, buttonWidth, 34, SWP_NOZORDER);
 		SetWindowPos(GetDlgItem(gState->window, kMonitorCheck), nullptr, 18, 64, width - 36, 22, SWP_NOZORDER);
-		SetWindowPos(gState->log, nullptr, 18, 96, width - 36, client.bottom - 208, SWP_NOZORDER);
+		SetWindowPos(GetDlgItem(gState->window, kStartupCheck), nullptr, 18, 86, width - 36, 22, SWP_NOZORDER);
+		SetWindowPos(gState->log, nullptr, 18, 116, width - 36, client.bottom - 228, SWP_NOZORDER);
 	}
 
 	SetWindowPos(GetDlgItem(gState->window, kExitInstruction), nullptr, 18,
@@ -304,6 +320,8 @@ void UpdateLanguage() {
 	SetWindowTextW(GetDlgItem(gState->window, kMonitorCheck),
 				   chinese ? L"监控新启动的 Explorer，并在未注入时自动注入" :
 							 L"Monitor new Explorer processes and inject EFCompat automatically");
+	SetWindowTextW(GetDlgItem(gState->window, kStartupCheck),
+				   chinese ? L"开机启动" : L"Start with Windows");
 	HMENU mainMenu = GetMenu(gState->window);
 	HMENU viewMenu = GetSubMenu(mainMenu, 0);
 	ModifyMenuW(viewMenu, 0, MF_BYPOSITION | MF_STRING, kExpandMenu,
@@ -328,6 +346,7 @@ void BeginAction(HWND window, int action) {
 	context->noDownload = SendDlgItemMessageW(window, kNoDownloadCheck, BM_GETCHECK, 0, 0) == BST_CHECKED;
 	context->restart = SendDlgItemMessageW(window, kRestartAfterInstallCheck, BM_GETCHECK, 0, 0) == BST_CHECKED;
 	context->monitorEnabled = SendDlgItemMessageW(window, kMonitorCheck, BM_GETCHECK, 0, 0) == BST_CHECKED;
+	context->startupEnabled = SendDlgItemMessageW(window, kStartupCheck, BM_GETCHECK, 0, 0) == BST_CHECKED;
 	context->consumers = WindowText(GetDlgItem(window, kConsumersEdit));
 	context->source = WindowText(GetDlgItem(window, kSourceEdit));
 	std::wstring timeout = WindowText(GetDlgItem(window, kTimeoutEdit));
@@ -364,9 +383,12 @@ void CreateControls(HWND window) {
 	AddControl(window, L"BUTTON", L"", BS_AUTOCHECKBOX, 32, 64, 330, 22, kNoDownloadCheck);
 	AddControl(window, L"BUTTON", L"", BS_AUTOCHECKBOX, 375, 64, 300, 22, kRestartAfterInstallCheck);
 	AddControl(window, L"BUTTON", L"", BS_AUTOCHECKBOX, 18, 64, 600, 22, kMonitorCheck);
+	AddControl(window, L"BUTTON", L"", BS_AUTOCHECKBOX, 18, 86, 600, 22, kStartupCheck);
 	SendDlgItemMessageW(window, kNoDownloadCheck, BM_SETCHECK, BST_CHECKED, 0);
 	SendDlgItemMessageW(window, kMonitorCheck, BM_SETCHECK,
 						IsMonitoringEnabled() ? BST_CHECKED : BST_UNCHECKED, 0);
+	SendDlgItemMessageW(window, kStartupCheck, BM_SETCHECK,
+						IsStartupEnabled() ? BST_CHECKED : BST_UNCHECKED, 0);
 	AddControl(window, L"STATIC", L"", SS_LEFT, 32, 94, 225, 20, kConsumersLabel);
 	AddControl(window, L"EDIT", L"", WS_BORDER | ES_AUTOHSCROLL, 257, 91, 590, 23, kConsumersEdit);
 	AddControl(window, L"STATIC", L"", SS_LEFT, 32, 126, 225, 20, kSourceLabel);
@@ -443,6 +465,9 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 		gState->messageFiltersReady =
 			ChangeWindowMessageFilterEx(window, kShowWindowMessage, MSGFLT_ALLOW, &filter) != FALSE;
 		gState->messageFiltersReady =
+			ChangeWindowMessageFilterEx(window, kStartupActionMessage, MSGFLT_ALLOW, &filter) != FALSE &&
+			gState->messageFiltersReady;
+		gState->messageFiltersReady =
 			ChangeWindowMessageFilterEx(window, kTrayIconMessage, MSGFLT_ALLOW, &filter) != FALSE &&
 			gState->messageFiltersReady;
 		if (gState->taskbarCreatedMessage) {
@@ -482,12 +507,18 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 			return 0;
 		gState->busy = false;
 		SetActionsEnabled(true);
+		bool continueStartup = gState->startupMode && result->action == kInstallButton;
+		if (continueStartup)
+			gState->startupMode = false;
 		std::wstring summary = ActionName(result->action);
 		if (result->action == kMonitorCheck || result->action == kStartWatchdogButton ||
 			result->action == kStopWatchdogButton) {
 			SendDlgItemMessageW(window, kMonitorCheck, BM_SETCHECK,
 								IsMonitoringEnabled() ? BST_CHECKED : BST_UNCHECKED, 0);
 		}
+		if (result->action == kStartupCheck)
+			SendDlgItemMessageW(window, kStartupCheck, BM_SETCHECK,
+								IsStartupEnabled() ? BST_CHECKED : BST_UNCHECKED, 0);
 		if (result->exitCode == 0) {
 			summary += IsChinese() ? L"：执行成功（退出代码 0）。" :
 									L": completed successfully (exit code 0).";
@@ -498,8 +529,17 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 		}
 		SetWindowTextW(gState->status, summary.c_str());
 		AppendLog(L"\r\n" + summary + L"\r\n");
+		if (continueStartup && result->exitCode == 0)
+			BeginAction(window, kRestartButton);
 		return 0;
 	}
+	case kStartupActionMessage:
+		if (!gState->busy) {
+			gState->startupMode = true;
+			ShowWindow(window, SW_HIDE);
+			BeginAction(window, kInstallButton);
+		}
+		return 0;
 	case WM_COMMAND:
 		if (HIWORD(wParam) == 0) {
 			switch (LOWORD(wParam)) {
@@ -523,7 +563,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 			case kTrayMonitorMenu: {
 				if (gState->busy) {
 					MessageBoxW(window, IsChinese() ? L"当前操作尚未完成，请稍候。" :
-													L"Please wait for the current operation to finish.",
+												L"Please wait for the current operation to finish.",
 								kProductName, MB_OK | MB_ICONINFORMATION);
 					return 0;
 				}
@@ -531,6 +571,19 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 				SendDlgItemMessageW(window, kMonitorCheck, BM_SETCHECK,
 									check == BST_CHECKED ? BST_UNCHECKED : BST_CHECKED, 0);
 				BeginAction(window, kMonitorCheck);
+				return 0;
+			}
+			case kTrayStartupMenu: {
+				if (gState->busy) {
+					MessageBoxW(window, IsChinese() ? L"当前操作尚未完成，请稍候。" :
+												L"Please wait for the current operation to finish.",
+								kProductName, MB_OK | MB_ICONINFORMATION);
+					return 0;
+				}
+				LRESULT check = SendDlgItemMessageW(window, kStartupCheck, BM_GETCHECK, 0, 0);
+				SendDlgItemMessageW(window, kStartupCheck, BM_SETCHECK,
+									check == BST_CHECKED ? BST_UNCHECKED : BST_CHECKED, 0);
+				BeginAction(window, kStartupCheck);
 				return 0;
 			}
 			case kTrayExitMenu:
@@ -555,6 +608,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 			case kStatusButton:
 			case kRestartButton:
 			case kMonitorCheck:
+			case kStartupCheck:
 				BeginAction(window, LOWORD(wParam));
 				break;
 			case kExitButton:
@@ -586,6 +640,9 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 				AppendMenuW(menu, MF_STRING | (IsMonitoringEnabled() ? MF_CHECKED : MF_UNCHECKED),
 							kTrayMonitorMenu, IsChinese() ? L"监控并自动注入新 Explorer" :
 													L"Monitor and inject new Explorer processes");
+				AppendMenuW(menu, MF_STRING | (IsStartupEnabled() ? MF_CHECKED : MF_UNCHECKED),
+							kTrayStartupMenu, IsChinese() ? L"开机启动（启动后安装并重启 Explorer）" :
+													L"Start with Windows (install and restart Explorer)");
 				AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 				AppendMenuW(menu, MF_STRING, kTrayExitMenu, IsChinese() ? L"退出" : L"Exit");
 				SetForegroundWindow(window);
@@ -627,15 +684,15 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lPa
 
 } // namespace
 
-int RunGui() {
+int RunGui(bool startupMode) {
 	HWND existingWindow = FindWindowW(kWindowClass, nullptr);
 	if (existingWindow) {
-		SendMessageW(existingWindow, kShowWindowMessage, 0, 0);
+		SendMessageW(existingWindow, startupMode ? kStartupActionMessage : kShowWindowMessage, 0, 0);
 		return 0;
 	}
 
 	if (!IsElevated()) {
-		int result = RelaunchElevated(L"gui");
+		int result = RelaunchElevated(startupMode ? L"gui /startup" : L"gui");
 		if (result < 0) {
 			MessageBoxW(nullptr,
 						PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_CHINESE
@@ -662,6 +719,7 @@ int RunGui() {
 	}
 
 	GuiState state;
+	state.startupMode = startupMode;
 	state.language = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_CHINESE
 		? UiLanguage::Chinese : UiLanguage::English;
 	state.taskbarCreatedMessage = RegisterWindowMessageW(L"TaskbarCreated");
@@ -695,7 +753,12 @@ int RunGui() {
 	if (!state.trayAdded)
 		SetTimer(window, kTrayRetryTimer, 1000, nullptr);
 
-	ShowWindow(window, SW_SHOWNORMAL);
+	if (startupMode) {
+		ShowWindow(window, SW_HIDE);
+		PostMessageW(window, kStartupActionMessage, 0, 0);
+	} else {
+		ShowWindow(window, SW_SHOWNORMAL);
+	}
 	UpdateWindow(window);
 	MSG message{};
 	while (GetMessageW(&message, nullptr, 0, 0) > 0) {

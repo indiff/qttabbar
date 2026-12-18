@@ -46,6 +46,7 @@ struct Options {
     bool restart = false;
     bool once = false;
     bool force = false;
+    bool startup = false;
     int timeoutSeconds = 30;
     std::wstring consumers;
     std::wstring source;
@@ -59,7 +60,7 @@ int RunInject(const Options& options);
 int RunWatch(const Options& options);
 int RunStatus(const Options& options);
 int RunRestart(const Options& options);
-int RunGui();
+int RunGui(bool startupMode = false);
 void PrintUsage();
 
 constexpr UINT kGuiOutputMessage = WM_APP + 1;
@@ -111,6 +112,8 @@ bool StartWatchdog(const std::wstring& exePath, std::wstring* error);
 bool StopWatchdog();
 bool IsMonitoringEnabled();
 bool SetMonitoringEnabled(bool enabled, std::wstring* error);
+bool IsStartupEnabled();
+bool SetStartupEnabled(bool enabled, std::wstring* error);
 bool WriteConsumerSetting(const std::wstring& configPath,
                           const std::vector<std::wstring>& consumers);
 bool RestartExplorer(std::wstring* error);

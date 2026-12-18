@@ -136,6 +136,7 @@
     <Compile Include="AppsManager.cs" />
     <Compile Include="AutoLoader.cs" />
     <Compile Include="ContextMenuOptions.cs" />
+    <Compile Include="ContextMenuQTEFCompat.cs" />
     <Compile Include="EverythingSearch.cs" />
     <Compile Include="ExplorerSiteAdapter.cs" />
     <Compile Include="AutomationClasses.cs" />

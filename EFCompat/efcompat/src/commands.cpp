@@ -167,7 +167,11 @@ int RunWatch(const Options& options) {
         return patched ? 0 : 1;
     }
 
-    std::map<DWORD, int> attempts; // -1: patched, >0: failed attempts
+    struct WatchdogProcessState {
+        int attempts = 0; // -1: patched, >0: failed attempts
+        HANDLE process = nullptr;
+    };
+    std::map<DWORD, WatchdogProcessState> attempts;
     bool running = true;
     while (running) {
         DWORD wait = stopEvent ? WaitForSingleObject(stopEvent, 100) : (Sleep(100), WAIT_TIMEOUT);
@@ -177,34 +181,51 @@ int RunWatch(const Options& options) {
         }
 
         std::vector<DWORD> explorers = FindExplorerProcesses();
-        std::map<DWORD, int> next;
+        std::map<DWORD, WatchdogProcessState> next;
 
         for (DWORD pid : explorers) {
-            if (IsModuleLoaded(pid, kCoreDllName)) {
-                next[pid] = -1;
-                continue;
+            WatchdogProcessState state;
+            auto it = attempts.find(pid);
+            if (it != attempts.end()) {
+                state = it->second;
+                it->second.process = nullptr;
             }
 
-            int tries = 0;
-            auto it = attempts.find(pid);
-            if (it != attempts.end())
-                tries = it->second;
+            if (state.process && WaitForSingleObject(state.process, 0) == WAIT_OBJECT_0) {
+                CloseHandle(state.process);
+                state = WatchdogProcessState{};
+            }
+            if (!state.process)
+                state.process = OpenProcess(SYNCHRONIZE, FALSE, pid);
 
-            if (tries < 0 || tries >= 3) {
-                next[pid] = tries;
+            // A successful injection (or three failed attempts) is terminal for
+            // this process. Do not repeatedly snapshot its full module list.
+            if (state.attempts < 0 || state.attempts >= 3) {
+                next.emplace(pid, state);
                 continue;
             }
 
             std::wstring error;
             if (InjectDll(pid, dllPath, &error)) {
-                next[pid] = -1;
+                state.attempts = -1;
                 LogLine(Format(L"watchdog: patched explorer.exe pid=%lu", pid));
+            } else if (error == L"already loaded") {
+                state.attempts = -1;
             } else {
-                next[pid] = tries + 1;
+                ++state.attempts;
                 LogLine(Format(L"watchdog: pid=%lu not patched yet: %s", pid, error.c_str()));
             }
+            next.emplace(pid, state);
         }
         attempts.swap(next);
+        for (const auto& entry : next) {
+            if (entry.second.process)
+                CloseHandle(entry.second.process);
+        }
+    }
+    for (const auto& entry : attempts) {
+        if (entry.second.process)
+            CloseHandle(entry.second.process);
     }
 
     DeleteFileW(WatchdogPidPath().c_str());
