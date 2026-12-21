@@ -599,7 +599,9 @@ namespace QTTabBarLib {
     }
 
     public sealed class ContextMenuStripEx : ContextMenuStrip {
+        private bool disposePending;
         private bool fDefaultShowCheckMargin;
+        private int itemClickDepth;
         private static ToolStripRenderer menuRenderer;
         private static int nCurrentRenderer;
 
@@ -628,9 +630,34 @@ namespace QTTabBarLib {
             }
         }
 
+        protected override void OnItemClicked(ToolStripItemClickedEventArgs e) {
+            itemClickDepth++;
+            try {
+                base.OnItemClicked(e);
+            }
+            finally {
+                itemClickDepth--;
+            }
+        }
+
         protected override void Dispose(bool disposing) {
+            if(disposing && IsHandleCreated && (itemClickDepth > 0 || Visible)) {
+                if(!disposePending) {
+                    disposePending = true;
+                    if(Visible) {
+                        Close(ToolStripDropDownCloseReason.CloseCalled);
+                    }
+                    BeginInvoke(new MethodInvoker(DisposeDeferred));
+                }
+                return;
+            }
             menuRendererChanged = (EventHandler)Delegate.Remove(menuRendererChanged, new EventHandler(ContextMenuStripEx_menuRendererChanged));
             base.Dispose(disposing);
+        }
+
+        private void DisposeDeferred() {
+            disposePending = false;
+            Dispose();
         }
 
         public void EnsureHandleCreated() {

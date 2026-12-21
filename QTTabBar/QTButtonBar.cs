@@ -1511,7 +1511,7 @@ namespace QTTabBarLib {
                 });
             }
             resultsMenu.ItemClicked += everythingSearchResults_ItemClicked;
-            resultsMenu.Closed += (sender, args) => resultsMenu.Dispose();
+            resultsMenu.Closed += (sender, args) => resultsMenu.BeginInvoke(new MethodInvoker(resultsMenu.Dispose));
             Point location = searchBox.Bounds.Location;
             location.Y += searchBox.Bounds.Height;
             resultsMenu.Show(parent, location);

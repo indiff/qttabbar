@@ -40,7 +40,7 @@ rem start explorer.exe
 rem timeout /nobreak /t 5
 
 rem cmd.exe /c start taskmgr
-taskmgr
+start cmd.exe
 pause
 rem start cmd.exe
 

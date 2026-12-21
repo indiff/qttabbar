@@ -25,6 +25,9 @@
     <?define RTMProductVersion="1.6.0" ?>
     <?define ProductVersion="1.6.5" ?> <!-- Change the last number to the svn revision before release -->
     <?define VersionString="1.6.5 Beta(2026)" ?> <!-- Change to correct version before release, eg, 2019 1.5.0.0 Beta 1 -->
+    <?ifndef EFCompatExeSource ?>
+      <?define EFCompatExeSource=..\EFCompat\bin\Release\efcompat.exe ?>
+    <?endif?>
     <?define UpgradeCode="{ec9baff7-58fb-40cb-9f67-1c438a7524a5}"?> <!-- NEVER CHANGE THIS, EVER!! -->
     <!-- Quizo and Paul Accisano and indiff -->
     <?define Manufacturer="indiff"?>
@@ -176,7 +179,7 @@ Language="1033"
                   <Directory Id="EFCompatDir" Name="EFCompat">
                     <Component Id="EFCompatExe" Win64="yes" Guid="FBAFB4B1-524C-4417-B25E-14498E043929" DisableRegistryReflection="yes">
                       <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
-                      <File Id="efcompat_exe" Name="efcompat.exe" Source="..\EFCompat\bin\Release\efcompat.exe" KeyPath="yes" />
+                      <File Id="efcompat_exe" Name="efcompat.exe" Source="$(var.EFCompatExeSource)" KeyPath="yes" />
                     </Component>
                     <Component Id="EFCompatCore" Win64="yes" Guid="6B009BDB-5C1F-4BCE-9547-5EF2E5AB364F" DisableRegistryReflection="yes">
                       <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
@@ -221,7 +224,7 @@ Language="1033"
                         </Component>
                       </Directory>
                       <Directory Id="EFCompatPayloadX64Dir" Name="x64">
-                        <Component Id="EFCompatPayloadX64" Win64="yes" Guid="D2FA9322-4144-4B5A-AB99-5BF9F97C0D2C" DisableRegistryReflection="yes">
+                        <Component Id="EFCompatPayloadX64" Win64="yes" Guid="D2FA9322-4144-4B5A-AB99-5BF9F97C0D2C" DisableRegistryReflection="yes" NeverOverwrite="yes">
                           <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
                           <File Id="efcompat_payload_x64" Name="explorerframe.dll" Source="..\EFCompat\efcompat\payload\x64\explorerframe.dll" KeyPath="yes" />
                         </Component>

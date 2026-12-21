@@ -98,8 +98,6 @@ namespace QTTabBarLib
         private bool fDrivesContainedDD;
         // 静态初始化标志，防止重复初始化
         private static bool fInitialized;
-        // 是否首次加载
-        private readonly bool fIsFirstLoad;
         // 首次导航完成标志
         private volatile bool FirstNavigationCompleted;
         // 是否自动导航
@@ -379,43 +377,23 @@ namespace QTTabBarLib
                 ConfigurationManager.AppSettings.Set("EnableWindowsFormsHighDpiAutoResizing", "true");
             }
             catch (Exception) { /* Ignora l'eccezione #1# }*/
-            // 读取安装时间和激活时间，判断是否首次加载
+            // 仅在安装日期有效且比上次激活日期更新时，刷新激活日期。
             try
             {
-                string nowDateStr = DateTime.Now.ToString();
-                string installDateString = nowDateStr;
-                DateTime installDate = DateTime.Now;
-
                 using (RegistryKey key = Registry.LocalMachine.OpenSubKey(RegConst.Root, false))
                 {
-                    string value = key == null ? null : key.GetValue("InstallDate") as string;
-                    if (!TryParseRegistryDate(value, out installDate))
+                    string installDateString = key == null ? null : key.GetValue("InstallDate") as string;
+                    DateTime installDate;
+                    if (TryParseRegistryDate(installDateString, out installDate))
                     {
-                        installDate = DateTime.Now;
-                        installDateString = nowDateStr;
-                    }
-                    else
-                    {
-                        installDateString = value;
-                    }
-                }
-
-                using (RegistryKey key2 = Registry.CurrentUser.CreateSubKey(RegConst.Root))
-                {
-                    string activationValue = key2.GetValue("ActivationDate") as string;
-                    DateTime lastActivation;
-
-                    if (!TryParseRegistryDate(activationValue, out lastActivation))
-                    {
-                        fIsFirstLoad = true;
-                        key2.SetValue("ActivationDate", installDateString);
-                    }
-                    else
-                    {
-                        fIsFirstLoad = installDate.CompareTo(lastActivation) >= 0;
-                        if (fIsFirstLoad)
+                        using (RegistryKey key2 = Registry.CurrentUser.CreateSubKey(RegConst.Root))
                         {
-                            key2.SetValue("ActivationDate", installDateString);
+                            string activationValue = key2.GetValue("ActivationDate") as string;
+                            DateTime lastActivation;
+                            if (!TryParseRegistryDate(activationValue, out lastActivation) || installDate > lastActivation)
+                            {
+                                key2.SetValue("ActivationDate", installDateString);
+                            }
                         }
                     }
                 }
@@ -555,9 +533,9 @@ namespace QTTabBarLib
                 // 只恢复锁定的标签
                 RestoreTabsOnInitialize(1, openingPath);
             }
-            else if (Config.Window.RestoreSession || fIsFirstLoad)
+            else if (Config.Window.RestoreSession)
             {
-                // 恢复上次会话或首次启动时恢复
+                // 仅在用户选择恢复上次会话时恢复所有标签
                 RestoreTabsOnInitialize(0, openingPath);
             }
         }

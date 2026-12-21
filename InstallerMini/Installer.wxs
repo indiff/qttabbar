@@ -281,7 +281,7 @@ Language="1033"
                         </Component>
                       </Directory>
                       <Directory Id="EFCompatPayloadX64Dir" Name="x64">
-                        <Component Id="EFCompatPayloadX64" Win64="yes" Guid="3F8C349F-C7E7-4171-BC52-56F3EA8BF1F3" DisableRegistryReflection="yes">
+                        <Component Id="EFCompatPayloadX64" Win64="yes" Guid="3F8C349F-C7E7-4171-BC52-56F3EA8BF1F3" DisableRegistryReflection="yes" NeverOverwrite="yes">
                           <Condition><![CDATA[EFCOMPAT = 1]]></Condition>
                           <File Id="efcompat_payload_x64" Name="explorerframe.dll" Source="..\EFCompat\efcompat\payload\x64\explorerframe.dll" KeyPath="yes" />
                         </Component>

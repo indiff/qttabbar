@@ -120,7 +120,7 @@ Running `efcompat.exe` without arguments (or using `efcompat.exe gui`) opens the
 `InstallerMini/Installer.wxs` 同样加了组件和动作；该安装器没有"先杀 Explorer"的动作，所以补丁在
 下一次 Explorer 启动（看门狗）或用户手动 `restart` 后生效；并在 `InstallerMini.wixproj` 里补了 `WixUtilExtension`。
 
-`Installer/Build-Installer.ps1` 在打包 MSI 前先构建两个 EFCompat 工程（x64 Release），并从 Microsoft 符号服务器下载经典 x64 `explorerframe.dll`，校验 SHA-256 后再打包。MUI 文件不会从仓库静态打包；EFCompat 安装时会从目标 Windows 的 `SystemResources` 和 `System32` 复制 MUN/MUI 文件，以匹配目标系统实际安装的语言。
+`Installer/Build-Installer.ps1` 在打包 MSI 前先构建两个 EFCompat 工程（x64 Release），并从 Microsoft 符号服务器下载经典 x64 `explorerframe.dll`，校验 SHA-256 后再打包。安装器只在目标文件不存在时部署该 DLL，不覆盖已有文件。MUI 文件不会从仓库静态打包；EFCompat 安装时会从目标 Windows 的 `SystemResources` 和 `System32` 复制 MUN/MUI 文件，以匹配目标系统实际安装的语言。
 
 ## 4. 构建
 
@@ -140,7 +140,7 @@ EFCompat\bin\Release\efcompatcore.dll
 ## 5. 已知限制与注意事项
 
 - 仅 Windows 11 build 26100+；低于该版本 `install` 会以错误码退出（`EfcEnsurePayload` 返回 2）。
-- QTTabBar 安装包使用随包发布的 `payload`，并关闭运行时下载；手动运行时仍可通过 `/source:<经典 explorerframe.dll>` 或 `PayloadSource` 指定经过哈希校验的本地副本。
+- QTTabBar 安装包使用随包发布的 `payload`，并关闭运行时下载；目标路径已有 `explorerframe.dll` 时安装器不会覆盖。手动运行时仍可通过 `/source:<经典 explorerframe.dll>` 或 `PayloadSource` 指定经过哈希校验的本地副本。
 - 注入必须赶在第一个 `CabinetWClass` 窗口之前。已经在跑的 Explorer 若已有文件夹窗口，注入后会记
   `kErrSystemDllInUse` 并提示重启——这是有意为之，不做"半个进程"的补丁。
 - 企业环境若启用 AppLocker/EDR 白名单，需要放行 `efcompat.exe`、`efcompatcore.dll`，并允许

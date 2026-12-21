@@ -154,11 +154,16 @@ foreach ($plat in @('Win32', 'x64')) {
 
 # EFCompat: the classic Explorerframe loader (efcompat.exe) and its hook DLL
 # (efcompatcore.dll). x64 only - the patch targets 64-bit explorer.exe.
-foreach ($proj in @("EFCompat\efcompatcore\efcompatcore.vcxproj",
-                    "EFCompat\efcompat\efcompat.vcxproj")) {
-    & $msbuild "$root\$proj" /p:Configuration=Release /p:Platform=x64 $vcProps /nologo /v:minimal
-    if ($LASTEXITCODE -ne 0) { throw "EFCompat build failed: $proj" }
-}
+$efcompatCoreProject = "EFCompat\efcompatcore\efcompatcore.vcxproj"
+& $msbuild "$root\$efcompatCoreProject" /p:Configuration=Release /p:Platform=x64 $vcProps /nologo /v:minimal
+if ($LASTEXITCODE -ne 0) { throw "EFCompat build failed: $efcompatCoreProject" }
+
+# Build the installer copy of the GUI executable separately. A user's running
+# efcompat.exe locks the normal Release output against the linker's overwrite.
+$efcompatExeProject = "EFCompat\efcompat\efcompat.vcxproj"
+$efcompatExeDir = Join-Path $root "EFCompat\bin\InstallerBuild"
+& $msbuild "$root\$efcompatExeProject" /p:Configuration=Release /p:Platform=x64 "/p:OutDir=$efcompatExeDir\" $vcProps /nologo /v:minimal
+if ($LASTEXITCODE -ne 0) { throw "EFCompat build failed: $efcompatExeProject" }
 
 # Stage the classic x64 ExplorerFrame payload used by the installer. Keep the
 # URL and hash in sync with EFCompat\efcompatcore\src\payload.cpp and config.ini.
@@ -199,7 +204,7 @@ Push-Location $installerDir
 try {
     New-Item -ItemType Directory -Force -Path "obj\Release", "bin\Release\en-US", "bin\Release\zh-CN" | Out-Null
 
-    & "$wix\candle.exe" -dQTUninstallDirectories="$uninstallDirectories" -ext "$wix\WixNetFxExtension.dll" -ext "$wix\WixUIExtension.dll" -ext "$wix\WixUtilExtension.dll" -out obj\Release\ Installer.wxs CustomWelcomeEulaDlg.wxs CustomWixUI_Minimal.wxs
+    & "$wix\candle.exe" -dQTUninstallDirectories="$uninstallDirectories" -dEFCompatExeSource="..\EFCompat\bin\InstallerBuild\efcompat.exe" -ext "$wix\WixNetFxExtension.dll" -ext "$wix\WixUIExtension.dll" -ext "$wix\WixUtilExtension.dll" -out obj\Release\ Installer.wxs CustomWelcomeEulaDlg.wxs CustomWixUI_Minimal.wxs
     if ($LASTEXITCODE -ne 0) { throw "candle.exe failed on Installer.wxs" }
 
     & "$wix\light.exe" -ext "$wix\WixNetFxExtension.dll" -ext "$wix\WixUIExtension.dll" -ext "$wix\WixUtilExtension.dll" -cultures:en-US  `
