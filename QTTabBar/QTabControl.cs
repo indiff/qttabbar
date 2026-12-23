@@ -893,7 +893,7 @@ namespace QTTabBarLib {
                 DrawBackground(g, bSelected, fHot, rctItem, baseTabItem.Edge, fVisualStyle, index);
                 if(!baseTabItem.TabColor.IsEmpty) {
                     using(SolidBrush tabColorBrush = new SolidBrush(
-                        Color.FromArgb(bSelected ? 190 : 165, baseTabItem.TabColor))) {
+                        Color.FromArgb(bSelected ? 235 : 125, baseTabItem.TabColor))) {
                         g.FillRectangle(tabColorBrush, rctItem);
                     }
                 }

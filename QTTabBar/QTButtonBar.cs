@@ -577,7 +577,7 @@ namespace QTTabBarLib {
                             ToolTipText = searchBoxToolTip,
                             Tag = index
                         };
-                        UpdateSearchBoxStatus(EverythingSearch.IsConnected);
+                        UpdateSearchBoxStatus(IsEverythingSearchConnected());
                         searchBox.ErasingText += searchBox_ErasingText;
                         searchBox.ResizeComplete += searchBox_ResizeComplete;
                         searchBox.TextChanged += searchBox_TextChanged;
@@ -1437,7 +1437,7 @@ namespace QTTabBarLib {
         }
 
         private void searchBox_GotFocus(object sender, EventArgs e) {
-            UpdateSearchBoxStatus(EverythingSearch.IsConnected);
+            UpdateSearchBoxStatus(IsEverythingSearchConnected());
             OnGotFocus(e);
         }
 
@@ -1445,7 +1445,7 @@ namespace QTTabBarLib {
             if(e.KeyChar == '\r') {
                 string text = searchBox.Text;
                 if(text.Length > 0) {
-                    bool everythingConnected = EverythingSearch.IsConnected;
+                    bool everythingConnected = IsEverythingSearchConnected();
                     UpdateSearchBoxStatus(everythingConnected);
                     if(everythingConnected) {
                         SearchEverything(text);
@@ -1471,7 +1471,7 @@ namespace QTTabBarLib {
             List<string> results;
             string error;
             if(!EverythingSearch.TryQuery(searchText, out results, out error)) {
-                bool everythingConnected = EverythingSearch.IsConnected;
+                bool everythingConnected = IsEverythingSearchConnected();
                 UpdateSearchBoxStatus(everythingConnected);
                 if(everythingConnected) {
                     MessageBox.Show(
@@ -1539,17 +1539,24 @@ namespace QTTabBarLib {
             }
         }
 
+        private bool IsEverythingSearchConnected() {
+            return Config.BBar.EnableEverythingSearch && EverythingSearch.IsConnected;
+        }
+
         private void UpdateSearchBoxStatus(bool everythingConnected) {
             if(searchBox == null) {
                 return;
             }
 
-            string status = everythingConnected ? "Everything已连接" : "Everything未连接";
-            searchBox.DefaultText = status;
+            searchBox.DefaultText = Config.BBar.EnableEverythingSearch
+                ? "Everything搜索"
+                : searchBoxDefaultText;
             searchBox.ToolTipText = searchBoxToolTip + Environment.NewLine +
                 (everythingConnected
                     ? "Everything 已连接；按 Enter 使用 Everything 搜索。"
-                    : "Everything 未连接；按 Enter 使用当前文件夹搜索。");
+                    : Config.BBar.EnableEverythingSearch
+                        ? "Everything 未连接；按 Enter 使用当前文件夹搜索。"
+                        : "Everything 搜索未启用；按 Enter 使用当前文件夹搜索。");
         }
 
         private void searchBox_ResizeComplete(object sender, EventArgs e) {
@@ -1564,7 +1571,7 @@ namespace QTTabBarLib {
         }
 
         private void searchBox_TextChanged(object sender, EventArgs e) {
-            bool everythingConnected = EverythingSearch.IsConnected;
+            bool everythingConnected = IsEverythingSearchConnected();
             UpdateSearchBoxStatus(everythingConnected);
             timerSerachBox_Search.Stop();
             timerSearchBox_Rearrange.Stop();

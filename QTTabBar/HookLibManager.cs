@@ -278,25 +278,38 @@ namespace QTTabBarLib {
             }
         }
 
-        // We need to use a callback rather than a message for window capturing,
-        // since the main instance could be in another process.
+        // We need a callback rather than a message for window capturing, since the main
+        // instance could be in another process.
         private static bool NewWindow(IntPtr pIDL) {
-            byte[] IDL;
             using(IDLWrapper wrapper = new IDLWrapper(PInvoke.ILClone(pIDL))) {
-                if(!Config.Window.CaptureNewWindows
-                        || InstanceManager.GetTotalInstanceCount() == 0
-                        || QTUtility2.IsShellPathButNotFileSystem(wrapper.Path)
-                        || wrapper.Path.PathEquals(QTUtility.PATH_SEARCHFOLDER)
-                        || QTUtility.NoCapturePathsList.Any(path => wrapper.Path.PathEquals(path))
-                        || (Control.ModifierKeys & Keys.Control) != Keys.None) {
-                    return false;
-                }
-                IDL = wrapper.IDL;
+                return CaptureNewWindow(wrapper, true);
             }
+        }
+
+        internal static bool CaptureNewWindow(IDLWrapper wrapper) {
+            return CaptureNewWindow(wrapper, false);
+        }
+
+        private static bool CaptureNewWindow(IDLWrapper wrapper, bool checkModifierKeys) {
+            if(wrapper == null || !wrapper.Available || !wrapper.HasPath
+                    || !Config.Window.CaptureNewWindows
+                    || InstanceManager.GetTotalInstanceCount() == 0
+                    || QTUtility2.IsShellPathButNotFileSystem(wrapper.Path)
+                    || wrapper.Path.PathEquals(QTUtility.PATH_SEARCHFOLDER)
+                    || QTUtility.NoCapturePathsList.Any(path => wrapper.Path.PathEquals(path))
+                    || (checkModifierKeys && (Control.ModifierKeys & Keys.Control) != Keys.None)) {
+                return false;
+            }
+
+            byte[] idl = wrapper.IDL;
+            if(idl == null || idl.Length == 0) {
+                return false;
+            }
+
             InstanceManager.BeginInvokeMain(tabbar => {
                 QTUtility2.log("BeginInvokeMain OpenNewTabOrWindow");
-                using (IDLWrapper wrapper = new IDLWrapper(IDL)) {
-                    tabbar.OpenNewTabOrWindow(wrapper, true);
+                using(IDLWrapper capturedWrapper = new IDLWrapper(idl)) {
+                    tabbar.OpenNewTabOrWindow(capturedWrapper, true);
                 }
             });
             return true;

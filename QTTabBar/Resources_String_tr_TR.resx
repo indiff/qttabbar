@@ -204,7 +204,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Sık kullanılan dosyalara veya uygulamalara kısayollar oluşturun.;Bir uygulamaya Kısayol Tuşu atamak için onu seçin ve uygun tuş hareketine basın. Bağı kaldırmak için Escape tuşuna basın.;Yeni klasör Oluştur;Yol:;Argümanlar:;Çalışma dizini:;Uygulama;Kısayol tuşu;Aşağıdaki anahtar sözcükler, çalışma zamanında çift tırnaklı yol dizeleriyle değiştirilir.;Seçilen dosyalar.;Seçilen klasörler.;Seçilen dosyalar ve klasörler.;Geçerli klasör.;Seçim yoksa geçerli klasör, aksi takdirde seçilen klasör.;Yeni dosya;Bu klasör ve içeriği kaldırılsın mı?;"{0}" uygulamasını başlatın</value>
   </data>
   <data name="Options_Page11_ButtonBar" xml:space="preserve">
-    <value>Düğmeler barını özelleştirin.;Düğmeler;Düğmeler barı Seçenekleri;Büyük ikonlar;Düğmelerde etiketleri göster;Açılır düğme menülerinin sırasını kilitle;Arama kutusunun boyutunu kilitle;Özel Düğme Resimleri</value>
+    <value>Düğmeler barını özelleştirin.;Düğmeler;Düğmeler barı Seçenekleri;Büyük ikonlar;Düğmelerde etiketleri göster;Açılır düğme menülerinin sırasını kilitle;Arama kutusunun boyutunu kilitle;Özel Düğme Resimleri;Bağlı olduğunda arama için Everything'i kullan</value>
   </data>
   <data name="Options_Page12_Plugins" xml:space="preserve">
     <value>Üçüncü taraf eklentileri yönetin.;Eklenti Yükle;(Devre dışı);{0} tarafından;{0} kaldırıldı.;Bu eklenti, Tamam veya Uygula'ya bastığınızda yüklenecektir.;Bu eklenti, Tamam veya Uygula'ya bastığınızda etkinleştirilecektir.;Tamam veya Uygula'ya bastığınızda bu eklenti devre dışı bırakılacaktır.;Bu eklentinin kaldırılması aşağıdaki eklentilerin de kaldırılmasına neden olacaktır:;Devam?</value>

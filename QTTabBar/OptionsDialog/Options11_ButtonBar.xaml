@@ -82,6 +82,12 @@
                 HorizontalAlignment="Left"
                 IsChecked="{Binding Path=LockSearchBarWidth}"
                 Margin="13,1,0,1"/>
+            <CheckBox x:Name="chkEnableEverythingSearch"
+                Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=8}"
+                Height="16"
+                HorizontalAlignment="Left"
+                IsChecked="{Binding Path=EnableEverythingSearch}"
+                Margin="13,1,0,1"/>
             <Label
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=7}"
                 Style="{StaticResource SectionHeaderStyle}" />

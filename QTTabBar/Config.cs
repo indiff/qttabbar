@@ -762,8 +762,9 @@ namespace QTTabBarLib {
             public bool LockSearchBarWidth       { get; set; }
             public bool LockDropDownButtons      { get; set; }
             public bool ShowButtonLabels         { get; set; }
+            public bool EnableEverythingSearch   { get; set; }
             public string ImageStripPath         { get; set; }
-            
+
             public _BBar() {
                 /* // the old 
                 ButtonIndexes = QTUtility.IsXP 
@@ -788,6 +789,7 @@ namespace QTTabBarLib {
                 LockSearchBarWidth	=	true;  // 锁定搜索框大小
                 LockDropDownButtons	=	true;  // 锁定下拉按钮菜单顺序
                 ShowButtonLabels	=	true; // 是否显示按钮标签
+                EnableEverythingSearch = false;
                 ImageStripPath	=	"";  // 自定义图片路径
             }
         }

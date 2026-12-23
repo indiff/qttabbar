@@ -17,6 +17,7 @@
 
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using BandObjectLib;
@@ -80,16 +81,41 @@ namespace QTTabBarLib {
                 // open further windows. Poll on this thread's own message loop, give up after
                 // a few tries.
                 System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(QTUtility).TypeHandle);
-                if (QTUtility.IsWin11 && Config.Window.AutoEnableExperimental) {
+                if (Config.Window.CaptureNewWindows
+                        || (QTUtility.IsWin11 && Config.Window.AutoEnableExperimental)) {
                     IWebBrowser2 wb = explorer;
+                    int attempts = 0;
                     ActionDelayer.Add(() => {
                         try {
+                            attempts++;
                             IntPtr hwnd = (IntPtr)wb.HWND;
                             if (hwnd == IntPtr.Zero || !PInvoke.IsWindowVisible(hwnd)) return false;
-                            ContextMenuOptions.AttachToWindow(wb);
+
+                            if (Config.Window.CaptureNewWindows
+                                    && InstanceManager.GetThreadTabBar() == null) {
+                                if (wb.Busy && attempts < 10) return false;
+                                Uri location;
+                                if (Uri.TryCreate(wb.LocationURL, UriKind.Absolute, out location) && location.IsFile) {
+                                    string path = location.LocalPath;
+                                    if (Directory.Exists(path)) {
+                                        using (IDLWrapper wrapper = new IDLWrapper(path)) {
+                                            if (wrapper.Available && wrapper.IsFolder
+                                                    && HookLibManager.CaptureNewWindow(wrapper)) {
+                                                QTUtility2.log("AutoLoader captured new Explorer window: " + path);
+                                                WindowUtils.CloseExplorer(hwnd, 0, true);
+                                                return true;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (QTUtility.IsWin11 && Config.Window.AutoEnableExperimental) {
+                                ContextMenuOptions.AttachToWindow(wb);
+                            }
                         }
-                        catch {
-                            // treat as "done trying", not "keep retrying"
+                        catch (Exception ex) {
+                            QTUtility2.MakeErrorLog(ex, "AutoLoader.SetSite window capture");
                         }
                         return true;
                     }, 500, 500, 10);
